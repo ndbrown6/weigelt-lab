@@ -123,7 +123,7 @@ if (as.numeric(opt$option)==1) {
 	n_gt = readr::read_tsv(file = paste0("sufam/", normal_sample, "/", normal_sample, ".txt"), col_names = TRUE, col_types = cols(.default = col_character())) %>%
 		   readr::type_convert() %>%
 		   dplyr::select(n_depth = cov,
-					     n_alt_count = val_al_count) %>%
+					     n_alt_count = val_al_count)
 					     
 	t_maf = t_maf %>%
 			dplyr::select(-t_depth, -t_ref_count, -t_alt_count, -n_depth, -n_ref_count, -n_alt_count) %>%
