@@ -29,8 +29,20 @@ if (as.numeric(opt$option)==1) {
 	       dplyr::filter(Tumor_Sample_Barcode %in% sample_set) %>%
 	       dplyr::filter(Matched_Norm_Sample_Barcode == normal_sample) %>%
 	       dplyr::mutate(UUID = paste0(Chromosome, ":", Start_Position, "_", Reference_Allele, ">", Tumor_Seq_Allele2)) %>%
-	       dplyr::filter(!duplicated(UUID)) %>%
-	       dplyr::mutate(`#CHROM` = Chromosome,
+	       dplyr::filter(!duplicated(UUID))
+	       
+	
+	maf = smry %>%
+		  dplyr::select(-UUID) %>%
+		  dplyr::mutate(Tumor_Sample_Barcode == NA) %>%
+		  dplyr::mutate(Chromosome = factor(Chromosome, levels = c(1:23, "X", "Y", "MT"), ordered = TRUE)) %>%
+		  readr::type_convert() %>%
+		  dplyr::arrange(Chromosome, Start_Position)
+		  
+	readr::write_tsv(maf, path = gsub(".vcf", ".maf", as.character(opt$output_file), fixed = TRUE), append = FALSE, col_names = TRUE)
+	       
+	 vcf = smry %>%
+	 	   dplyr::mutate(`#CHROM` = Chromosome,
 					     POS = Start_Position,
 					     ID = UUID,
 					     REF = Reference_Allele,
@@ -42,8 +54,9 @@ if (as.numeric(opt$option)==1) {
 	       dplyr::mutate(`#CHROM` = factor(`#CHROM`, levels = c(1:23, "X", "Y", "MT"), ordered = TRUE)) %>%
 	       readr::type_convert() %>%
 	       dplyr::arrange(`#CHROM`, POS)
-	cat("##fileformat=VCFv4.2\n", file = as.character(opt$output_file), append=FALSE)
-	readr::write_tsv(x = smry, path = as.character(opt$output_file), append = TRUE, col_names = TRUE)
+	       
+	cat("##fileformat=VCFv4.2\n", file = as.character(opt$output_file), append = FALSE)
+	readr::write_tsv(x = vcf, path = as.character(opt$output_file), append = TRUE, col_names = TRUE)
 
 } else if (as.numeric(opt$option)==2) {
 	sample_set = unlist(strsplit(x = as.character(opt$sample_set), split = " ", fixed=TRUE))
@@ -67,6 +80,7 @@ if (as.numeric(opt$option)==1) {
 	       dplyr::mutate(`#CHROM` = factor(`#CHROM`, levels = c(1:23, "X", "Y", "MT"), ordered = TRUE)) %>%
 	       readr::type_convert() %>%
 	       dplyr::arrange(`#CHROM`, POS)
+	       
 	cat("##fileformat=VCFv4.2\n", file = as.character(opt$output_file), append=FALSE)
 	readr::write_tsv(x = smry, path = as.character(opt$output_file), append = TRUE, col_names = TRUE)
 

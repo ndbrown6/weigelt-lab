@@ -5,8 +5,8 @@ LOGDIR ?= log/sufam_genotype.$(NOW)
 SUFAM_OPTS = --mpileup-parameters='-A -q 15 -Q 15 -d 15000'
 
 sufam : $(foreach sample,$(TUMOR_SAMPLES),sufam/$(sample)/$(sample).vcf) \
-		$(foreach sample,$(TUMOR_SAMPLES),sufam/$(sample)/$(sample).txt) \
 		$(foreach sample,$(TUMOR_SAMPLES),sufam/$(sample)/$(sample).maf) \
+		$(foreach sample,$(TUMOR_SAMPLES),sufam/$(sample)/$(sample).txt) \
 		$(foreach sample,$(NORMAL_SAMPLES),sufam/$(sample)/$(sample).vcf) \
 		$(foreach sample,$(NORMAL_SAMPLES),sufam/$(sample)/$(sample).txt) \
 		$(foreach pair,$(SAMPLE_PAIRS),sufam/$(pair)/$(pair).ann.maf)
@@ -22,6 +22,8 @@ sufam/$1/$1.vcf : summary/mutation_summary_ft.txt
 																	   --normal_sample '$(normal.$1)' \
 																	   --input_file $$(<) \
 																	   --output_file $$(@)")
+																	   
+sufam/$1/$1.maf : sufam/$1/$1.vcf
 					 
 sufam/$1/$1.txt : sufam/$1/$1.vcf bam/$1.bam
 	$$(call RUN,-c -n 1 -s 2G -m 4G -p $(PROJECT_DIR)/sufam -N genotype/$1 -v $(SUFAM_ENV),"set -o pipefail && \
@@ -32,24 +34,6 @@ sufam/$1/$1.txt : sufam/$1/$1.vcf bam/$1.bam
 																							$$(<) \
 																							$$(<<) \
 																							> $$(@)")
-
-sufam/$1/$1.maf : sufam/$1/$1.vcf
-	$$(call RUN,-c -n 12 -s 1G -m 2G -p $(PROJECT_DIR)/sufam -N vcf2maf/$1 -v $(VCF2MAF_ENV),"set -o pipefail && \
-																							  $$(VCF2MAF) \
-																							  --input-vcf $$(<) \
-																							  --output-maf $$(@) \
-																							  --tmp-dir $$(TMPDIR) \
-																							  --tumor-id $1 \
-																							  --normal-id NA \
-																							  --vep-path $$(VCF2MAF_ENV)/bin \
-																							  --vep-data $$(HOME)/share/lib/resource_files/VEP/GRCh37/ \
-																							  --vep-forks 12 \
-																							  --ref-fasta $$(HOME)/share/lib/resource_files/VEP/GRCh37/homo_sapiens/99_GRCh37/Homo_sapiens.GRCh37.75.dna.primary_assembly.fa.gz \
-																							  --filter-vcf $$(HOME)/share/lib/resource_files/VEP/GRCh37/homo_sapiens/99_GRCh37/ExAC_nonTCGA.r0.3.1.sites.vep.vcf.gz \
-																							  --species homo_sapiens \
-																							  --ncbi-build GRCh37 \
-																							  --maf-center MSKCC && \
-																							  rm -rf $$(TMPDIR)/$1.vep.vcf")
 
 endef
 $(foreach sample,$(TUMOR_SAMPLES),\
