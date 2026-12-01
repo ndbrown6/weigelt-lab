@@ -9,7 +9,7 @@ sufam : $(foreach sample,$(TUMOR_SAMPLES),sufam/$(sample)/$(sample).vcf) \
 		$(foreach sample,$(TUMOR_SAMPLES),sufam/$(sample)/$(sample).maf) \
 		$(foreach sample,$(NORMAL_SAMPLES),sufam/$(sample)/$(sample).vcf) \
 		$(foreach sample,$(NORMAL_SAMPLES),sufam/$(sample)/$(sample).txt) \
-		$(foreach sample,$(NORMAL_SAMPLES),sufam/$(sample)/$(sample).maf)
+		$(foreach pair,$(SAMPLE_PAIRS),sufam/$(pair)/$(pair).ann.maf)
 		   
 PROJECT_DIR := $(notdir $(CURDIR))
 
@@ -75,27 +75,22 @@ sufam/$1/$1.txt : sufam/$1/$1.vcf bam/$1.bam
 																							$$(<<) \
 																							> $$(@)")
 
-sufam/$1/$1.maf : sufam/$1/$1.vcf
-	$$(call RUN,-c -n 12 -s 1G -m 2G -p $(PROJECT_DIR)/sufam -N vcf2maf/$1 -v $(VCF2MAF_ENV),"set -o pipefail && \
-																							  $$(VCF2MAF) \
-																							  --input-vcf $$(<) \
-																							  --output-maf $$(@) \
-																							  --tmp-dir $$(TMPDIR) \
-																							  --tumor-id $1 \
-																							  --normal-id NA \
-																							  --vep-path $$(VCF2MAF_ENV)/bin \
-																							  --vep-data $$(HOME)/share/lib/resource_files/VEP/GRCh37/ \
-																							  --vep-forks 12 \
-																							  --ref-fasta $$(HOME)/share/lib/resource_files/VEP/GRCh37/homo_sapiens/99_GRCh37/Homo_sapiens.GRCh37.75.dna.primary_assembly.fa.gz \
-																							  --filter-vcf $$(HOME)/share/lib/resource_files/VEP/GRCh37/homo_sapiens/99_GRCh37/ExAC_nonTCGA.r0.3.1.sites.vep.vcf.gz \
-																							  --species homo_sapiens \
-																							  --ncbi-build GRCh37 \
-																							  --maf-center MSKCC && \
-																							  rm -rf $$(TMPDIR)/$1.vep.vcf")
-
 endef
 $(foreach sample,$(NORMAL_SAMPLES),\
 		$(eval $(call sufam-gt-normal,$(sample))))
+		
+define sufam-gt-pair
+sufam/$1_$2/$1_$2.ann.maf : sufam/$1/$1.maf sufam/$1/$1.txt sufam/$2/$2.txt facets_suite/$1_$2/$1_$2_hisens.cncf.txt
+	$$(call RUN,-c -n 1 -s 2G -m 3G -p $(PROJECT_DIR)/aggregate -N facets/$1/$2,"set -o pipefail && \
+																				 $(RSCRIPT) $(SCRIPTS_DIR)//misc_tools/sufam_genotype.R \
+																				 --option 3 \
+																				 --tumor_sample $1 \
+																				 --normal_sample $2 \
+																				 --output_file $$(@)")
+													      
+endef
+$(foreach pair,$(SAMPLE_PAIRS),\
+	$(eval $(call sufam-gt-pair,$(tumor.$(pair)),$(normal.$(pair)))))
 
 ..DUMMY := $(shell mkdir -p version; \
 	     R --version > version/sufam_genotype.txt)

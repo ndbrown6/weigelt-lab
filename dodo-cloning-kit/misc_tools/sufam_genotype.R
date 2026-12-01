@@ -74,19 +74,25 @@ if (as.numeric(opt$option)==1) {
 	tumor_sample = unlist(strsplit(x = as.character(opt$tumor_sample), split = " ", fixed=TRUE))
 	normal_sample = unlist(strsplit(x = as.character(opt$normal_sample), split = " ", fixed=TRUE))
 	
-	t_maf = readr::read_tsv(file = paste0("sufam/", tumor_sample, ".maf"), comment = "#", col_names = TRUE, col_types = cols(.default = col_character())) %>%
-		    readr::type_convert()
-	t_gt = readr::read_tsv(file = paste0("sufam/", tumor_sample, ".txt"), col_names = TRUE, col_types = cols(.default = col_character())) %>%
+	t_maf = readr::read_tsv(file = paste0("sufam/", tumor_sample, "/", tumor_sample, ".maf"), comment = "#", col_names = TRUE, col_types = cols(.default = col_character())) %>%
+		    readr::type_convert() %>%
+		    dplyr::mutate(Chromosome = case_when(
+							 Chromosome == "23" ~ "X",
+							 Chromosome == "24" ~ "Y",
+							 Chromosome == "25" ~ "MT",
+							 TRUE ~ Chromosome
+			))
+			
+	t_gt = readr::read_tsv(file = paste0("sufam/", tumor_sample, "/", tumor_sample, ".txt"), col_names = TRUE, col_types = cols(.default = col_character())) %>%
 		   readr::type_convert() %>%
-		   dplyr::select(CHROM = chrom,
-					     POS = pos,
-					     REF = val_ref,
-					     ALT = val_alt,
-					     t_depth = cov,
+		   dplyr::select(t_depth = cov,
 					     t_alt_count = val_al_count)
-	t_cn = readr::read_tsv(file = paste0("facets/cncf/", tumor_sample, "_", normal_sample, ".txt"), col_names = TRUE, col_types = cols(.default = col_character())) %>%
+					     
+	t_cn = readr::read_tsv(file = paste0("facets_suite/", tumor_sample, "_", normal_sample, "/", tumor_sample, "_", normal_sample, "_hisens.cncf.txt"), col_names = TRUE, col_types = cols(.default = col_character())) %>%
 		   dplyr::mutate(chrom = case_when(
 							 chrom == "23" ~ "X",
+							 chrom == "24" ~ "Y",
+							 chrom == "25" ~ "MT",
 							 TRUE ~ chrom
 			)) %>%
 			readr::type_convert() %>%
@@ -97,29 +103,16 @@ if (as.numeric(opt$option)==1) {
 						  End_Position = loc.end,
 						  qt, q2)
 
-	n_maf = readr::read_tsv(file = paste0("sufam/", normal_sample, ".maf"), comment = "#", col_names = TRUE, col_types = cols(.default = col_character())) %>%
-		    readr::type_convert()
-	n_gt = readr::read_tsv(file = paste0("sufam/", normal_sample, ".txt"), col_names = TRUE, col_types = cols(.default = col_character())) %>%
+	n_gt = readr::read_tsv(file = paste0("sufam/", normal_sample, "/", normal_sample, ".txt"), col_names = TRUE, col_types = cols(.default = col_character())) %>%
 		   readr::type_convert() %>%
-		   dplyr::select(CHROM = chrom,
-					     POS = pos,
-					     REF = val_ref,
-					     ALT = val_alt,
-					     n_depth = cov,
-					     n_alt_count = val_al_count)
+		   dplyr::select(n_depth = cov,
+					     n_alt_count = val_al_count) %>%
 					     
 	t_maf = t_maf %>%
 			dplyr::select(-t_depth, -t_ref_count, -t_alt_count, -n_depth, -n_ref_count, -n_alt_count) %>%
 			dplyr::bind_cols(t_gt) %>%
 		    dplyr::mutate(t_ref_count = t_depth - t_alt_count) %>%
-		    dplyr::mutate(Chromosome = as.character(Chromosome)) %>%
-		    dplyr::left_join(n_maf %>%
-		    				 dplyr::select(-t_depth, -t_ref_count, -t_alt_count, -n_depth, -n_ref_count, -n_alt_count) %>%
-		  					 dplyr::bind_cols(n_gt) %>%
-		  					 dplyr::select(Chromosome, Start_Position, End_Position, Reference_Allele, Tumor_Seq_Allele2,
-		  					 			   n_depth, n_alt_count) %>%
-		  					 dplyr::mutate(Chromosome = as.character(Chromosome)),
-		  					 by = c("Chromosome", "Start_Position", "End_Position", "Reference_Allele", "Tumor_Seq_Allele2")) %>%
+			dplyr::bind_cols(n_gt) %>%
 		  	dplyr::mutate(n_ref_count = n_depth - n_alt_count) %>%
 		  	dplyr::mutate(Tumor_Sample_Barcode = tumor_sample,
 		  				  Matched_Norm_Sample_Barcode = normal_sample) %>%
@@ -130,7 +123,7 @@ if (as.numeric(opt$option)==1) {
 	    				  Start_Position = Start_Position.x,
 	    				  End_Position = End_Position.x)
 			
-	write_tsv(x = t_maf, path = as.character(opt$output_file), append = FALSE, col_names = TRUE)
+	readr::write_tsv(x = t_maf, path = as.character(opt$output_file), append = FALSE, col_names = TRUE)
 
 } else if (as.numeric(opt$option)==4) {
 	sample_pairs = unlist(strsplit(x = as.character(opt$sample_set), split = " ", fixed=TRUE))
