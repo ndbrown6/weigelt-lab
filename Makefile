@@ -120,10 +120,10 @@ cnv_kit :
 	$(call RUN_MAKE,weigelt-lab/copy_number/cnv_kit.mk) && \
 	$(MAKE) -f weigelt-lab/copy_number/cnv_kit.mk clean
 	
-TARGETS += DLP
-DLP :
-	$(call RUN_MAKE,weigelt-lab/copy_number/DLP.mk) && \
-	$(MAKE) -f weigelt-lab/copy_number/DLP.mk clean
+TARGETS += qdnaseq_dlp
+qdnaseq_dlp :
+	$(call RUN_MAKE,weigelt-lab/copy_number/qdnaseq_dlp.mk) && \
+	$(MAKE) -f weigelt-lab/copy_number/qdnaseq_dlp.mk clean
 
 #==================================================
 # RNA expression
@@ -257,31 +257,6 @@ TARGETS += msisensor_tumor_normal
 msisensor_tumor_normal :
 	$(call RUN_MAKE,weigelt-lab/signature_tools/msisensor_tumor_normal.mk) && \
 	$(MAKE) -f weigelt-lab/signature_tools/msisensor_tumor_normal.mk clean
-
-TARGETS += hr_detect
-hr_detect :
-	$(call RUN_MAKE,weigelt-lab/signature_tools/hr_detect.mk) && \
-	$(MAKE) -f weigelt-lab/signature_tools/hr_detect.mk clean
-
-TARGETS += hrd_metrics
-hrd_metrics :
-	$(call RUN_MAKE,weigelt-lab/signature_tools/hrd_metrics.mk) && \
-	$(MAKE) -f weigelt-lab/signature_tools/hrd_metrics.mk clean
-
-TARGETS += star_fish
-star_fish :
-	$(call RUN_MAKE,weigelt-lab/signature_tools/star_fish.mk) && \
-	$(MAKE) -f weigelt-lab/signature_tools/star_fish.mk clean
-
-TARGETS += deconstruct_sigs
-deconstruct_sigs :
-	$(call RUN_MAKE,weigelt-lab/signature_tools/deconstruct_sigs.mk) && \
-	$(MAKE) -f weigelt-lab/signature_tools/deconstruct_sigs.mk clean
-	
-TARGETS += sv_signtaure
-sv_signtaure :
-	$(call RUN_MAKE,weigelt-lab/signature_tools/sv_signtaure.mk) && \
-	$(MAKE) -f weigelt-lab/signature_tools/sv_signtaure.mk clean
 
 #==================================================
 # Miscellaneous tools

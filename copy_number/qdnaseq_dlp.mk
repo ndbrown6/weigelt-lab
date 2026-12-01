@@ -2,7 +2,7 @@ include weigelt-lab/Makefile.inc
 include weigelt-lab/config/gatk.inc
 include weigelt-lab/config/DLP.inc
 
-LOGDIR ?= log/DLP.$(NOW)
+LOGDIR ?= log/qdnaseq_dlp.$(NOW)
 
 bwamem : $(foreach sample,$(SAMPLES),bam/$(sample).bam) \
 		 summary/idx_metrics.txt \
@@ -301,13 +301,13 @@ DLP/timestamp6.txt : summary/aggregated_log2.txt DLP/QC/manifest.txt DLP/timesta
 																				   
 ..DUMMY := $(shell mkdir -p version; \
 	     $(BWA) &> version/tmp.txt; \
-	     head -3 version/tmp.txt | tail -2 > version/DLP.txt; \
+	     head -3 version/tmp.txt | tail -2 > version/qdnaseq_dlp.txt; \
 	     rm version/tmp.txt; \
-	     $(SAMTOOLS) --version >> version/DLP.txt; \
-	     echo "gatk3" >> version/DLP.txt; \
-	     $(GATK) --version >> version/DLP.txt; \
-	     echo "picard" >> version/DLP.txt; \
-	     $(PICARD) MarkIlluminaAdapters --version &>> version/DLP.txt)
+	     $(SAMTOOLS) --version >> version/qdnaseq_dlp.txt; \
+	     echo "gatk3" >> version/qdnaseq_dlp.txt; \
+	     $(GATK) --version >> version/qdnaseq_dlp.txt; \
+	     echo "picard" >> version/qdnaseq_dlp.txt; \
+	     $(PICARD) MarkIlluminaAdapters --version &>> version/qdnaseq_dlp.txt)
 .SECONDARY:
 .DELETE_ON_ERROR:
 .PHONY: bwamem clean
