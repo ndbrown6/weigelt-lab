@@ -153,7 +153,7 @@ if (as.numeric(opt$option)==1) {
 	sample_pairs = unlist(strsplit(x = as.character(opt$sample_set), split = " ", fixed=TRUE))
 	maf = list()
 	for (i in 1:length(sample_pairs)) {
-		maf[[i]] = readr::read_tsv(file = paste0("sufam/", sample_pairs[i], ".ann.maf"), comment = "#", col_names = TRUE, col_types = cols(.default = col_character()))
+		maf[[i]] = readr::read_tsv(file = paste0("sufam/", sample_pairs[i], "/", sample_pairs[i], ".ann.maf"), comment = "#", col_names = TRUE, col_types = cols(.default = col_character()))
 	}
 	maf = do.call(bind_rows, maf) %>%
 	      readr::type_convert()
