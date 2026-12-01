@@ -22,6 +22,7 @@ opt = arguments$options
 
 if (as.numeric(opt$option)==1) {
 	sample_set = unlist(strsplit(x = as.character(opt$sample_set), split = " ", fixed=TRUE))
+	tumor_sample = unlist(strsplit(x = as.character(opt$tumor_sample), split = " ", fixed=TRUE))
 	normal_sample = unlist(strsplit(x = as.character(opt$normal_sample), split = " ", fixed=TRUE))
 	sample_set = setdiff(sample_set, normal_sample)
 	smry = readr::read_tsv(file = as.character(opt$input_file), col_names = TRUE, col_types = cols(.default = col_character())) %>%
@@ -29,12 +30,17 @@ if (as.numeric(opt$option)==1) {
 	       dplyr::filter(Tumor_Sample_Barcode %in% sample_set) %>%
 	       dplyr::filter(Matched_Norm_Sample_Barcode == normal_sample) %>%
 	       dplyr::mutate(UUID = paste0(Chromosome, ":", Start_Position, "_", Reference_Allele, ">", Tumor_Seq_Allele2)) %>%
-	       dplyr::filter(!duplicated(UUID))
+	       dplyr::filter(!duplicated(UUID)) %>%
+	       dplyr::mutate(`Is_Detected?` = case_when(
+	       			Tumor_Sample_Barcode == tumor_sample ~ "Yes",
+	       			TRUE ~ "No"
+	       ))
 	       
 	
 	maf = smry %>%
-		  dplyr::select(-UUID) %>%
-		  dplyr::mutate(Tumor_Sample_Barcode == NA) %>%
+		  dplyr::select(-UUID, -qt, -q1, -q2) %>%
+		  dplyr::mutate(Tumor_Sample_Barcode = NA) %>%
+		  dplyr::mutate(Matched_Norm_Sample_Barcode = NA) %>%
 		  dplyr::mutate(Chromosome = factor(Chromosome, levels = c(1:23, "X", "Y", "MT"), ordered = TRUE)) %>%
 		  readr::type_convert() %>%
 		  dplyr::arrange(Chromosome, Start_Position)
@@ -114,11 +120,12 @@ if (as.numeric(opt$option)==1) {
 			)) %>%
 			readr::type_convert() %>%
 			dplyr::mutate(qt = tcn.em,
+						  q1 = lcn.em,
 					      q2 = tcn.em - lcn.em) %>%
 			dplyr::select(Chromosome = chrom,
 						  Start_Position = loc.start,
 						  End_Position = loc.end,
-						  qt, q2)
+						  qt, q1, q2)
 
 	n_gt = readr::read_tsv(file = paste0("sufam/", normal_sample, "/", normal_sample, ".txt"), col_names = TRUE, col_types = cols(.default = col_character())) %>%
 		   readr::type_convert() %>%

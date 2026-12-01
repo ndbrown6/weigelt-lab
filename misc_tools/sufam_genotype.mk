@@ -19,6 +19,7 @@ sufam/$1/$1.vcf : summary/mutation_summary_ft.txt
 																	   $(RSCRIPT) $(SCRIPTS_DIR)/misc_tools/sufam_genotype.R \
 																	   --option 1 \
 																	   --sample_set '$(set.$1)' \
+																	   --tumor_sample $1 \
 																	   --normal_sample '$(normal.$1)' \
 																	   --input_file $$(<) \
 																	   --output_file $$(@)")
