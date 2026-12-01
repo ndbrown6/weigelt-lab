@@ -59,7 +59,7 @@ define sufam-gt-normal
 sufam/$1/$1.vcf : summary/mutation_summary_ft.txt
 	$$(call RUN,-c -n 1 -s 4G -m 8G -p $(PROJECT_DIR)/sufam -N vcf/$1,"set -o pipefail && \
 																	   $(RSCRIPT) $(SCRIPTS_DIR)/misc_tools/sufam_genotype.R \
-																	   --option 1 \
+																	   --option 2 \
 																	   --sample_set '$(set.$1)' \
 																	   --normal_sample '$(normal.$1)' \
 																	   --input_file $$(<) \
