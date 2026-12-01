@@ -46,6 +46,7 @@ CELLRANGER_ENV ?= $(HOME)/share/env/cellranger-10.1.0
 SEURAT_ENV ?= $(HOME)/share/env/r-seurat-5.5.1
 MIXCR_ENV ?= $(HOME)/share/env/mixcr-4.7.0
 SAMTOOLS_119_ENV = $(HOME)/share/env/samtools-1.19.2
+SUFAM_ENV = $(HOME)/share/env/sufam-v0.4.2
 
 # aliases
 PYTHON ?= python
