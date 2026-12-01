@@ -97,36 +97,6 @@ endef
 $(foreach sample,$(NORMAL_SAMPLES),\
 		$(eval $(call sufam-gt-normal,$(sample))))
 
-
-define sufam-gt-pair
-sufam/$1_$2.ann.maf : sufam/$1.maf sufam/$2.maf sufam/$1.txt sufam/$2.txt facets/cncf/$1_$2.txt
-	$$(call RUN,-c -n 1 -s 2G -m 3G -v $(INNOVATION_ENV),"set -o pipefail && \
-													      $(RSCRIPT) $(SCRIPTS_DIR)/sufam_gt.R \
-													      --option 3 \
-													      --tumor_sample $1 \
-													      --normal_sample $2 \
-													      --output_file $$(@)")
-													      
-endef
-$(foreach pair,$(SAMPLE_PAIRS),\
-	$(eval $(call sufam-gt-pair,$(tumor.$(pair)),$(normal.$(pair)))))
-
-
-sufam/mutation_summary.maf : summary/tsv/all.tsv $(foreach pair,$(SAMPLE_PAIRS),sufam/$(pair).ann.maf)
-	$(call RUN, -c -n 1 -s 8G -m 12G -v $(INNOVATION_ENV),"set -o pipefail && \
-													       $(RSCRIPT) $(SCRIPTS_DIR)/sufam_gt.R \
-													       --option 4 \
-													       --sample_set '$(SAMPLE_PAIRS)' \
-													       --input_file $(<) \
-													       --output_file $(@)")
-							       
-sufam/mutation_summary_ft.maf : sufam/mutation_summary.maf
-	$(call RUN, -c -n 1 -s 8G -m 12G -v $(INNOVATION_ENV),"set -o pipefail && \
-													       $(RSCRIPT) $(SCRIPTS_DIR)/sufam_gt.R \
-													       --option 5 \
-													       --input_file $(<) \
-													       --output_file $(@)")
-
 ..DUMMY := $(shell mkdir -p version; \
 	     R --version > version/sufam_genotype.txt)
 .DELETE_ON_ERROR:
