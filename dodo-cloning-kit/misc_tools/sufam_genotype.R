@@ -76,6 +76,7 @@ if (as.numeric(opt$option)==1) {
 	
 	t_maf = readr::read_tsv(file = paste0("sufam/", tumor_sample, "/", tumor_sample, ".maf"), comment = "#", col_names = TRUE, col_types = cols(.default = col_character())) %>%
 		    readr::type_convert() %>%
+		    dplyr::mutate(Chromosome = as.character(Chromosome)) %>%
 		    dplyr::mutate(Chromosome = case_when(
 							 Chromosome == "23" ~ "X",
 							 Chromosome == "24" ~ "Y",
@@ -89,6 +90,8 @@ if (as.numeric(opt$option)==1) {
 					     t_alt_count = val_al_count)
 					     
 	t_cn = readr::read_tsv(file = paste0("facets_suite/", tumor_sample, "_", normal_sample, "/", tumor_sample, "_", normal_sample, "_hisens.cncf.txt"), col_names = TRUE, col_types = cols(.default = col_character())) %>%
+		   readr::type_convert() %>%
+		   dplyr::mutate(chrom = as.character(chrom)) %>%
 		   dplyr::mutate(chrom = case_when(
 							 chrom == "23" ~ "X",
 							 chrom == "24" ~ "Y",
