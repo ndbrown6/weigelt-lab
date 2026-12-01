@@ -9,7 +9,9 @@ sufam : $(foreach sample,$(TUMOR_SAMPLES),sufam/$(sample)/$(sample).vcf) \
 		$(foreach sample,$(TUMOR_SAMPLES),sufam/$(sample)/$(sample).txt) \
 		$(foreach sample,$(NORMAL_SAMPLES),sufam/$(sample)/$(sample).vcf) \
 		$(foreach sample,$(NORMAL_SAMPLES),sufam/$(sample)/$(sample).txt) \
-		$(foreach pair,$(SAMPLE_PAIRS),sufam/$(pair)/$(pair).ann.maf)
+		$(foreach pair,$(SAMPLE_PAIRS),sufam/$(pair)/$(pair).ann.maf) \
+		sufam/mutation_summary.maf \
+		sufam/mutation_summary_ft.maf
 		   
 PROJECT_DIR := $(notdir $(CURDIR))
 
@@ -66,19 +68,39 @@ $(foreach sample,$(NORMAL_SAMPLES),\
 		
 define sufam-gt-pair
 sufam/$1_$2/$1_$2.ann.maf : sufam/$1/$1.maf sufam/$1/$1.txt sufam/$2/$2.txt facets_suite/$1_$2/$1_$2_hisens.cncf.txt
-	$$(call RUN,-c -n 1 -s 2G -m 3G -p $(PROJECT_DIR)/aggregate -N facets/$1/$2,"set -o pipefail && \
-																				 $(RSCRIPT) $(SCRIPTS_DIR)//misc_tools/sufam_genotype.R \
-																				 --option 3 \
-																				 --tumor_sample $1 \
-																				 --normal_sample $2 \
-																				 --output_file $$(@)")
+	$$(call RUN,-c -n 1 -s 2G -m 3G -p $(PROJECT_DIR)/annotate -N facets/$1/$2,"set -o pipefail && \
+																				$(RSCRIPT) $(SCRIPTS_DIR)/misc_tools/sufam_genotype.R \
+																				--option 3 \
+																				--tumor_sample $1 \
+																				--normal_sample $2 \
+																				--output_file $$(@)")
 													      
 endef
 $(foreach pair,$(SAMPLE_PAIRS),\
 	$(eval $(call sufam-gt-pair,$(tumor.$(pair)),$(normal.$(pair)))))
 
+	
+sufam/mutation_summary.maf : $(foreach pair,$(SAMPLE_PAIRS),sufam/$(pair)/$(pair).ann.maf)
+	$(call RUN, -c -n 1 -s 8G -m 12G -p $(PROJECT_DIR) -N aggregate,"set -o pipefail && \
+																	 $(RSCRIPT) $(SCRIPTS_DIR)/misc_tools/sufam_genotype.R \
+																	 --option 4 \
+																	 --sample_set '$(SAMPLE_PAIRS)' \
+																	 --output_file $(@)")
+																	 
+sufam/mutation_summary_ft.maf : sufam/mutation_summary.maf
+	$(call RUN, -c -n 1 -s 8G -m 12G -p $(PROJECT_DIR) -N filter,"set -o pipefail && \
+																  $(RSCRIPT) $(SCRIPTS_DIR)/sufam_gt.R \
+																  --option 5 \
+																  --input_file $(<) \
+																  --output_file $(@)")
+							       
 ..DUMMY := $(shell mkdir -p version; \
 	     R --version > version/sufam_genotype.txt)
 .DELETE_ON_ERROR:
 .SECONDARY:
-.PHONY: sufam
+.PHONY: sufam clean
+
+clean :
+	rm -f sufam/*/*.vcf && \
+	rm -f sufam/*/*.txt && \
+	rm -f sufam/*/*.maf

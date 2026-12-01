@@ -268,6 +268,7 @@ snp_fingerprint :
 
 TARGETS += sufam_genotype
 sufam_genotype :
-	$(call RUN_MAKE,weigelt-lab/misc_tools/sufam_genotype.mk)
+	$(call RUN_MAKE,weigelt-lab/misc_tools/sufam_genotype.mk) && \
+	$(MAKE) -f weigelt-lab/misc_tools/sufam_genotype.mk clean
 
 .PHONY : $(TARGETS)
