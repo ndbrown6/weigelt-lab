@@ -89,7 +89,7 @@ sufam/mutation_summary.maf : $(foreach pair,$(SAMPLE_PAIRS),sufam/$(pair)/$(pair
 																	 
 sufam/mutation_summary_ft.maf : sufam/mutation_summary.maf
 	$(call RUN, -c -n 1 -s 8G -m 12G -p $(PROJECT_DIR) -N filter,"set -o pipefail && \
-																  $(RSCRIPT) $(SCRIPTS_DIR)/sufam_gt.R \
+																  $(RSCRIPT) $(SCRIPTS_DIR)/misc_tools/sufam_genotype.R \
 																  --option 5 \
 																  --input_file $(<) \
 																  --output_file $(@)")
