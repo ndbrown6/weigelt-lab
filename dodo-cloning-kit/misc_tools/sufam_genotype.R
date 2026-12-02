@@ -134,7 +134,9 @@ if (as.numeric(opt$option)==1) {
 			dplyr::bind_cols(n_gt) %>%
 		  	dplyr::mutate(n_ref_count = n_depth - n_alt_count) %>%
 		  	dplyr::mutate(Tumor_Sample_Barcode = tumor_sample,
-		  				  Matched_Norm_Sample_Barcode = normal_sample) %>%
+		  				  Tumor_Sample_UUID = tumor_sample,
+		  				  Matched_Norm_Sample_Barcode = normal_sample,
+		  				  Matched_Norm_Sample_UUID = normal_sample) %>%
 		  	dplyr::mutate(Chromosome = as.character(Chromosome)) %>%
 	        fuzzyjoin::genome_left_join(t_cn, by = c("Chromosome", "Start_Position", "End_Position")) %>%
 	        dplyr::select(-Chromosome.y, -Start_Position.y, -End_Position.y) %>%
