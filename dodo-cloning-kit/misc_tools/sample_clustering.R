@@ -60,8 +60,11 @@ col_annot = columnAnnotation(
 col_pal = c(rep("#662506", 3),
 			rev(brewer.pal(n = 7, name = "YlOrBr")),
 			rep("#fff7bc", 3))
+			
+h = 21/33 * nrow(sample_pairs)
+w = 22/33 * ncol(sample_pairs)
 	       
-pdf(as.character(opt$output_file), height = 21, width = 22)
+pdf(as.character(opt$output_file), height = h, width = w)
 draw(Heatmap(matrix = dt,
 			 name = " ",
 			 rect_gp = gpar(col = "white"),
