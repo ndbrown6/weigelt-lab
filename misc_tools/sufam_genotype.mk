@@ -4,13 +4,7 @@ LOGDIR ?= log/sufam_genotype.$(NOW)
 
 SUFAM_OPTS = --mpileup-parameters='-A -q 15 -Q 15 -d 15000'
 
-sufam : $(foreach sample,$(TUMOR_SAMPLES),sufam/$(sample)/$(sample).vcf) \
-		$(foreach sample,$(TUMOR_SAMPLES),sufam/$(sample)/$(sample).maf) \
-		$(foreach sample,$(TUMOR_SAMPLES),sufam/$(sample)/$(sample).txt) \
-		$(foreach sample,$(NORMAL_SAMPLES),sufam/$(sample)/$(sample).vcf) \
-		$(foreach sample,$(NORMAL_SAMPLES),sufam/$(sample)/$(sample).txt) \
-		$(foreach pair,$(SAMPLE_PAIRS),sufam/$(pair)/$(pair).ann.maf) \
-		sufam/mutation_summary.maf \
+sufam : sufam/mutation_summary.maf \
 		sufam/mutation_summary_ft.maf
 		   
 PROJECT_DIR := $(notdir $(CURDIR))
@@ -87,11 +81,10 @@ sufam/mutation_summary.maf : $(foreach pair,$(SAMPLE_PAIRS),sufam/$(pair)/$(pair
 																	 --sample_set '$(SAMPLE_PAIRS)' \
 																	 --output_file $(@)")
 																	 
-sufam/mutation_summary_ft.maf : sufam/mutation_summary.maf
+sufam/mutation_summary_ft.maf : sufam/mutation_summary.maf summary/mutation_summary_ft.txt
 	$(call RUN, -c -n 1 -s 8G -m 12G -p $(PROJECT_DIR) -N filter,"set -o pipefail && \
 																  $(RSCRIPT) $(SCRIPTS_DIR)/misc_tools/sufam_genotype.R \
 																  --option 5 \
-																  --input_file $(<) \
 																  --output_file $(@)")
 							       
 ..DUMMY := $(shell mkdir -p version; \

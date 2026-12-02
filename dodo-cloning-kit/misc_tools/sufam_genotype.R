@@ -30,12 +30,7 @@ if (as.numeric(opt$option)==1) {
 	       dplyr::filter(Tumor_Sample_Barcode %in% sample_set) %>%
 	       dplyr::filter(Matched_Norm_Sample_Barcode == normal_sample) %>%
 	       dplyr::mutate(UUID = paste0(Chromosome, ":", Start_Position, "_", Reference_Allele, ">", Tumor_Seq_Allele2)) %>%
-	       dplyr::filter(!duplicated(UUID)) %>%
-	       dplyr::mutate(`Is_Detected?` = case_when(
-	       			Tumor_Sample_Barcode == tumor_sample ~ "Yes",
-	       			TRUE ~ "No"
-	       ))
-	       
+	       dplyr::filter(!duplicated(UUID))
 	
 	maf = smry %>%
 		  dplyr::select(-UUID, -qt, -q1, -q2) %>%
@@ -161,9 +156,20 @@ if (as.numeric(opt$option)==1) {
 	readr::write_tsv(x = maf, path = as.character(opt$output_file), append = FALSE, col_names = TRUE)
 
 } else if (as.numeric(opt$option)==5) {
-	maf = readr::read_tsv(file = as.character(opt$input_file), col_names = TRUE, col_types = cols(.default = col_character())) %>%
-	      readr::type_convert() %>%
-	      dplyr::filter(`Is_Detected?` == "Yes")
+	smry = readr::read_tsv(file = "summary/mutation_summary_ft.txt", col_names = TRUE, col_types = cols(.default = col_character())) %>%
+	       readr::type_convert() %>%
+	       dplyr::mutate(uuid = paste0(Chromosome, ":", Start_Position, ":", Reference_Allele, ">", Tumor_Seq_Allele2, "_", Tumor_Sample_Barcode)) %>%
+	       dplyr::mutate(`Is_Present?` = TRUE) %>%
+	       dplyr::select(uuid, `Is_Present?`)
+
+	maf = readr::read_tsv(file = "sufam/mutation_summary.txt", col_names = TRUE, col_types = cols(.default = col_character())) %>%
+		  readr::type_convert() %>%
+		  dplyr::mutate(uuid = paste0(Chromosome, ":", Start_Position, ":", Reference_Allele, ">", Tumor_Seq_Allele2, "_", Tumor_Sample_Barcode)) %>%
+		  dplyr::left_join(smry, by = "uuid") %>%
+		  dplyr::mutate(`Is_Present?` = case_when(
+		  		is.na(`Is_Present?`) ~ FALSE,
+		  		TRUE ~ TRUE
+		  ))
 	      
 	readr::write_tsv(x = maf, path = as.character(opt$output_file), append = FALSE, col_names = TRUE)
 }
