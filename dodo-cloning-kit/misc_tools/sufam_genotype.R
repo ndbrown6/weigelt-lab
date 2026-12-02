@@ -169,7 +169,8 @@ if (as.numeric(opt$option)==1) {
 		  dplyr::mutate(`Is_Present?` = case_when(
 		  		is.na(`Is_Present?`) ~ FALSE,
 		  		TRUE ~ TRUE
-		  ))
+		  )) %>%
+		  dplyr::select(-uuid)
 	      
 	readr::write_tsv(x = maf, path = as.character(opt$output_file), append = FALSE, col_names = TRUE)
 }
