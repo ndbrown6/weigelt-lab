@@ -162,7 +162,7 @@ if (as.numeric(opt$option)==1) {
 	       dplyr::mutate(`Is_Present?` = TRUE) %>%
 	       dplyr::select(uuid, `Is_Present?`)
 
-	maf = readr::read_tsv(file = "sufam/mutation_summary.txt", col_names = TRUE, col_types = cols(.default = col_character())) %>%
+	maf = readr::read_tsv(file = "sufam/mutation_summary.maf", col_names = TRUE, col_types = cols(.default = col_character())) %>%
 		  readr::type_convert() %>%
 		  dplyr::mutate(uuid = paste0(Chromosome, ":", Start_Position, ":", Reference_Allele, ">", Tumor_Seq_Allele2, "_", Tumor_Sample_Barcode)) %>%
 		  dplyr::left_join(smry, by = "uuid") %>%
