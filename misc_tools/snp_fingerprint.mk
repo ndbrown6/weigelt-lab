@@ -3,10 +3,9 @@ include weigelt-lab/config/gatk.inc
 
 LOGDIR ?= log/snp_fingerprint.$(NOW)
 
-snp_fingerprint : $(foreach sample,$(SAMPLES),snp_fingerprint/$(sample).vcf) \
-				 snp_fingerprint/summary.vcf \
-				 snp_fingerprint/summary_ft.vcf \
-				 snp_fingerprint/sample_clustering.pdf
+snp_fingerprint : snp_fingerprint/summary.vcf \
+				  snp_fingerprint/summary_ft.vcf \
+				  snp_fingerprint/sample_clustering.pdf
 
 ifneq ($(findstring IMPACT,$(TARGETS_FILE)),)
 DBSNP_SUBSET = $(HOME)/share/lib/bed_files/dbsnp_137.b37.IMPACT.bed
@@ -61,4 +60,7 @@ snp_fingerprint/sample_clustering.pdf : snp_fingerprint/summary_ft.vcf
 	R --version >> version/snp_fingerprint.txt)
 .SECONDARY:
 .DELETE_ON_ERROR:
-.PHONY: snp_fingerprint
+.PHONY: snp_fingerprint clean
+
+clean :
+	bash -O extglob -c 'rm -f -- snp_fingerprint/!(summary|summary_ft).vcf*'

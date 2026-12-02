@@ -264,7 +264,8 @@ msisensor_tumor_normal :
 
 TARGETS += snp_fingerprint
 snp_fingerprint :
-	$(call RUN_MAKE,weigelt-lab/misc_tools/snp_fingerprint.mk)
+	$(call RUN_MAKE,weigelt-lab/misc_tools/snp_fingerprint.mk) && \
+	$(MAKE) -f weigelt-lab/misc_tools/snp_fingerprint.mk clean
 
 TARGETS += sufam_genotype
 sufam_genotype :
